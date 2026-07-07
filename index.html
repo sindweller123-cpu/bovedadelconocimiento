@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Bóveda del Conocimiento Digital — Escape Room RED</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --vault-900:#0a0f1c; --vault-850:#0e1526; --vault-800:#121b31;
+    --vault-700:#1b2743; --line:#28375f;
+    --brass:#c9a25b; --brass-2:#e8cd92; --cyan:#54d6c8;
+    --ok:#39d17f; --warn:#f0a83c; --bad:#ef6f6f;
+    --text:#e9edf7; --muted:#93a0bd;
+    --display:'Chakra Petch',sans-serif;
+    --body:'IBM Plex Sans',sans-serif;
+    --mono:'IBM Plex Mono',monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--body); color:var(--text);
+    background:
+      radial-gradient(1200px 700px at 15% -10%, rgba(201,162,91,.10), transparent 60%),
+      radial-gradient(1100px 700px at 100% 0%, rgba(84,214,200,.08), transparent 55%),
+      var(--vault-900);
+    min-height:100vh; line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.5;
+    background-image:
+      linear-gradient(rgba(40,55,95,.10) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(40,55,95,.10) 1px, transparent 1px);
+    background-size:44px 44px;
+    mask-image:radial-gradient(circle at 50% 30%, #000 30%, transparent 85%);
+  }
+  .wrap{position:relative; z-index:1; max-width:820px; margin:0 auto; padding:26px 20px 90px}
+  .hidden{display:none !important}
+
+  /* Typographic bits */
+  .eyebrow{font-family:var(--mono); text-transform:uppercase; letter-spacing:.28em;
+    font-size:.72rem; color:var(--brass); font-weight:600}
+  h1,h2{font-family:var(--display); line-height:1.08; margin:.2em 0}
+  h1{font-size:clamp(2rem,6vw,3.3rem); font-weight:700; letter-spacing:.5px}
+  h2{font-size:clamp(1.5rem,4vw,2.1rem); font-weight:600}
+  .accent{color:var(--brass-2)}
+  .cyan{color:var(--cyan)}
+
+  /* Buttons */
+  .btn{font-family:var(--display); font-weight:600; font-size:1rem;
+    border:none; border-radius:12px; padding:14px 26px; cursor:pointer;
+    letter-spacing:.4px; transition:transform .12s ease, filter .15s ease, background .2s;}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:linear-gradient(180deg,var(--brass-2),var(--brass));
+    color:#20160a; box-shadow:0 8px 24px rgba(201,162,91,.28)}
+  .btn.primary:hover{filter:brightness(1.06)}
+  .btn.ghost{background:transparent; color:var(--brass-2);
+    border:1px solid var(--line); border-radius:10px; padding:11px 18px; font-size:.92rem}
+  .btn.ghost:hover{border-color:var(--brass); background:rgba(201,162,91,.06)}
+  .btn:disabled{opacity:.4; cursor:not-allowed; filter:grayscale(.4)}
+
+  /* Panels */
+  .panel{background:linear-gradient(180deg,var(--vault-800),var(--vault-850));
+    border:1px solid var(--line); border-radius:16px; padding:20px; margin:16px 0;}
+  .panel-label{font-family:var(--mono); text-transform:uppercase; letter-spacing:.2em;
+    font-size:.68rem; color:var(--muted); margin-bottom:8px}
+
+  /* Intro */
+  .intro-badge{display:inline-flex; align-items:center; gap:10px; margin-bottom:18px}
+  .intro-badge .dot{width:9px;height:9px;border-radius:50%;background:var(--cyan);
+    box-shadow:0 0 12px var(--cyan)}
+  .lead{font-size:1.08rem; color:#cfd6e8; max-width:60ch}
+  .mission{border-left:3px solid var(--brass); padding:14px 18px; margin:22px 0;
+    background:rgba(201,162,91,.05); border-radius:0 12px 12px 0}
+  .mission p{margin:0; color:#dbe1f0}
+  .rules{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin:22px 0}
+  .rule{background:var(--vault-800); border:1px solid var(--line); border-radius:12px; padding:14px}
+  .rule b{font-family:var(--display); color:var(--brass-2); display:block; font-size:.95rem; margin-bottom:3px}
+  .rule span{font-size:.86rem; color:var(--muted)}
+  .team-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0 6px}
+  .team-grid input{width:100%; background:var(--vault-900); border:1px solid var(--line);
+    color:var(--text); border-radius:10px; padding:12px 14px; font-family:var(--body); font-size:.95rem}
+  .team-grid input:focus{outline:none; border-color:var(--brass); box-shadow:0 0 0 3px rgba(201,162,91,.15)}
+  .field-note{font-size:.8rem; color:var(--muted); margin:2px 0 0}
+  .warn-text{color:var(--warn); font-size:.85rem; min-height:1.1em; margin-top:8px}
+
+  /* HUD */
+  #hud{position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:14px;
+    justify-content:space-between; flex-wrap:wrap;
+    background:rgba(10,15,28,.86); backdrop-filter:blur(8px);
+    border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin-bottom:8px}
+  .hud-team{font-size:.86rem; color:var(--muted); max-width:44ch; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .hud-team b{color:var(--text); font-family:var(--display)}
+  .timer{font-family:var(--mono); font-weight:600; font-size:1.35rem; letter-spacing:1px;
+    color:var(--cyan); display:flex; align-items:center; gap:8px}
+  .timer.danger{color:var(--bad)}
+  .timer .lbl{font-size:.6rem; letter-spacing:.2em; color:var(--muted); text-transform:uppercase}
+  .pips{display:flex; gap:8px}
+  .pip{width:38px;height:8px;border-radius:6px;background:var(--vault-700); border:1px solid var(--line)}
+  .pip.done{background:linear-gradient(90deg,var(--brass),var(--brass-2)); border-color:var(--brass)}
+  .pip.active{box-shadow:0 0 0 2px rgba(84,214,200,.4)}
+
+  /* Door head */
+  .door-head{margin:18px 0 6px}
+  .door-tag{font-family:var(--mono); letter-spacing:.28em; text-transform:uppercase;
+    font-size:.72rem; color:var(--cyan)}
+  .door-sub{color:var(--muted); font-size:.95rem; margin-top:-2px}
+  .story{color:#cdd5e8; font-size:1.02rem; margin:8px 0 4px}
+
+  /* Resource embed */
+  .resource-name{font-family:var(--display); font-weight:600; font-size:1.06rem; color:var(--brass-2); margin-bottom:12px}
+  .embed-wrap{position:relative; width:100%; aspect-ratio:16/9; border-radius:12px; overflow:hidden;
+    border:1px solid var(--line); background:#000}
+  .embed-wrap iframe{position:absolute; inset:0; width:100%; height:100%; border:0}
+  .resource-actions{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px}
+  .resource-hint{font-size:.86rem; color:var(--muted); margin:10px 0 0}
+
+  /* Criteria reference */
+  details.ref{margin:14px 0}
+  details.ref summary{cursor:pointer; font-family:var(--display); color:var(--brass-2);
+    font-size:.92rem; list-style:none; padding:10px 14px; border:1px dashed var(--line); border-radius:10px}
+  details.ref summary::-webkit-details-marker{display:none}
+  details.ref summary::before{content:"⌕ "; color:var(--cyan)}
+  .ref-body{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin-top:10px}
+  .ref-card{background:var(--vault-800); border:1px solid var(--line); border-radius:10px; padding:12px}
+  .ref-card b{color:var(--cyan); font-family:var(--display); display:block; margin-bottom:2px}
+  .ref-card span{font-size:.85rem; color:var(--muted)}
+
+  /* Questions */
+  .q{background:linear-gradient(180deg,var(--vault-800),var(--vault-850));
+    border:1px solid var(--line); border-radius:14px; padding:18px; margin:14px 0}
+  .q.solved{border-color:rgba(57,209,127,.5); box-shadow:0 0 0 1px rgba(57,209,127,.25) inset}
+  .q-crit{display:inline-block; font-family:var(--mono); font-size:.68rem; letter-spacing:.18em;
+    text-transform:uppercase; color:#20160a; background:var(--brass-2); padding:4px 10px; border-radius:20px; font-weight:600}
+  .q-text{font-size:1.02rem; margin:12px 0 6px; color:#e6ebf7}
+  .opts{display:flex; flex-direction:column; gap:9px; margin-top:8px}
+  .opt{text-align:left; background:var(--vault-900); border:1px solid var(--line); color:var(--text);
+    padding:12px 14px; border-radius:10px; cursor:pointer; font-family:var(--body); font-size:.95rem;
+    transition:border-color .15s, background .15s, transform .1s}
+  .opt:hover:not(:disabled){border-color:var(--brass); background:rgba(201,162,91,.05)}
+  .opt:disabled{cursor:default}
+  .opt.correct{border-color:var(--ok); background:rgba(57,209,127,.12); color:#d6ffe8}
+  .opt.wrong{border-color:var(--bad); background:rgba(239,111,111,.12); color:#ffdede}
+  .q-feedback{font-size:.9rem; margin-top:10px; min-height:1.1em}
+  .q-feedback.good{color:var(--ok)}
+  .q-feedback.bad{color:var(--bad)}
+  .q-feedback b{font-family:var(--mono)}
+
+  /* Lock */
+  .lock{text-align:center}
+  .lock-title{font-family:var(--display); font-size:1.15rem; color:var(--brass-2); margin-bottom:4px}
+  .lock-ring{width:132px;height:132px;margin:14px auto 8px; border-radius:50%;
+    background:radial-gradient(circle at 50% 40%, var(--vault-700), var(--vault-900));
+    border:3px solid var(--brass); position:relative;
+    box-shadow:0 0 0 6px rgba(201,162,91,.08), inset 0 0 24px rgba(0,0,0,.6);
+    display:flex; align-items:center; justify-content:center; transition:box-shadow .4s, border-color .4s}
+  .lock-ring::before{content:""; position:absolute; inset:10px; border-radius:50%; border:1px dashed rgba(201,162,91,.35)}
+  .lock-ring.open{border-color:var(--ok); box-shadow:0 0 24px rgba(57,209,127,.5), inset 0 0 24px rgba(57,209,127,.25)}
+  .lock-ring.shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+  .lock-display{display:flex; gap:8px}
+  .cell{width:34px;height:46px;border-radius:8px;background:#05080f;border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center; font-family:var(--mono); font-weight:600;
+    font-size:1.5rem; color:var(--cyan); box-shadow:inset 0 0 10px rgba(84,214,200,.15)}
+  .cell.filled{color:var(--brass-2)}
+  .earned{font-size:.86rem; color:var(--muted); margin:14px 0 4px}
+  .earned .code{font-family:var(--mono); color:var(--brass-2); letter-spacing:2px}
+  .keypad{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; max-width:230px; margin:12px auto 0}
+  .key{font-family:var(--mono); font-weight:600; font-size:1.1rem; padding:12px; border-radius:10px;
+    background:var(--vault-700); border:1px solid var(--line); color:var(--text); cursor:pointer; transition:background .12s}
+  .key:hover:not(:disabled){background:var(--vault-800); border-color:var(--brass)}
+  .key.ok{background:linear-gradient(180deg,var(--brass-2),var(--brass)); color:#20160a; border:none}
+  .key.clr{color:var(--warn)}
+  .key:disabled{opacity:.35; cursor:not-allowed}
+  .lock-msg{font-size:.9rem; color:var(--muted); margin-top:12px; min-height:1.1em}
+  .lock-msg.good{color:var(--ok)} .lock-msg.bad{color:var(--bad)}
+
+  /* Final */
+  .final-hero{text-align:center; padding:16px 0 6px}
+  .stamp{font-family:var(--display); font-weight:700; font-size:clamp(1.8rem,5vw,2.8rem);
+    color:var(--ok); letter-spacing:1px}
+  .final-time{font-family:var(--mono); font-size:1.3rem; color:var(--cyan); margin-top:6px}
+  table.registro{width:100%; border-collapse:collapse; margin-top:14px; font-size:.92rem}
+  table.registro th,table.registro td{border:1px solid var(--line); padding:10px 12px; text-align:left; vertical-align:top}
+  table.registro th{background:var(--vault-800); font-family:var(--display); color:var(--brass-2); font-weight:600}
+  table.registro td .code{font-family:var(--mono); color:var(--cyan)}
+  .foot-note{font-size:.82rem; color:var(--muted); margin-top:18px; text-align:center}
+
+  @media (max-width:560px){
+    .team-grid{grid-template-columns:1fr}
+    .hud-team{max-width:100%}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important; transition:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ INTRO ============ -->
+  <section id="screen-intro">
+    <div class="intro-badge"><span class="dot"></span><span class="eyebrow">Escape Room educativo · Recursos Educativos Digitales</span></div>
+    <h1>La Bóveda del <span class="accent">Conocimiento Digital</span></h1>
+    <p class="lead">Un reto colaborativo para evaluar recursos educativos digitales aplicando los criterios de <span class="cyan">calidad</span>, <span class="cyan">pertinencia</span> y <span class="cyan">usabilidad</span>.</p>
+
+    <div class="mission">
+      <p><b>La misión.</b> El equipo ha quedado encerrado en una bóveda virtual. El sistema solo se desbloqueará si demuestran que saben juzgar un buen recurso digital. Hay <b>tres puertas selladas</b>; detrás de cada una hay un recurso real —un video, un simulador y una app—. Evalúen cada recurso con los tres criterios RED para descubrir el código de su candado y <b>escapar antes de que se agote el tiempo</b>.</p>
+    </div>
+
+    <div class="rules">
+      <div class="rule"><b>Retos secuenciales</b><span>Cada puerta se abre con el código que revela la evaluación del recurso.</span></div>
+      <div class="rule"><b>Recursos reales</b><span>Video, simulador y app abiertos dentro del reto para examinarlos de verdad.</span></div>
+      <div class="rule"><b>Tiempo límite</b><span>25 minutos en cuenta regresiva. La presión es parte del juego.</span></div>
+      <div class="rule"><b>Trabajo en equipo</b><span>Hasta 4 integrantes resolviendo juntos.</span></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-label">Registro del equipo (máximo 4 integrantes)</div>
+      <div class="team-grid">
+        <input id="m1" type="text" placeholder="Integrante 1" autocomplete="off">
+        <input id="m2" type="text" placeholder="Integrante 2" autocomplete="off">
+        <input id="m3" type="text" placeholder="Integrante 3" autocomplete="off">
+        <input id="m4" type="text" placeholder="Integrante 4" autocomplete="off">
+      </div>
+      <p class="field-note">Escribe al menos un nombre para comenzar.</p>
+      <p class="warn-text" id="intro-warn"></p>
+      <button class="btn primary" id="start-btn" style="margin-top:10px">Entrar a la bóveda ▸</button>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="screen-game" class="hidden">
+    <header id="hud">
+      <div class="hud-team">Equipo: <b id="hud-team-names">—</b></div>
+      <div class="pips" id="pips">
+        <span class="pip" data-p="0"></span>
+        <span class="pip" data-p="1"></span>
+        <span class="pip" data-p="2"></span>
+      </div>
+      <div class="timer" id="timer"><span class="lbl">Tiempo</span><span id="timer-val">25:00</span></div>
+    </header>
+    <main id="room"></main>
+  </section>
+
+  <!-- ============ FINAL ============ -->
+  <section id="screen-final" class="hidden">
+    <div class="final-hero">
+      <div class="eyebrow">Bóveda desbloqueada</div>
+      <div class="stamp">¡ESCAPARON! 🔓</div>
+      <div class="final-time" id="final-time"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-label">Registro de respuestas correctas — evidencia del reto</div>
+      <table class="registro" id="registro"></table>
+      <p class="foot-note">Cada recurso fue evaluado con los tres criterios RED: calidad, pertinencia y usabilidad. Un buen recurso educativo digital combina los tres de forma equilibrada.</p>
+    </div>
+    <div style="text-align:center; margin-top:8px">
+      <button class="btn ghost" id="restart-btn">↺ Volver a jugar</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var ROOMS = [
+    {
+      roman:"I", title:"La Sala del Video", sub:"Recurso: video educativo",
+      story:"Una pantalla parpadea en la penumbra. Detrás de la Puerta I espera un video educativo. Examínalo y evalúalo con los tres criterios para descubrir el código.",
+      resource:{
+        name:"Video · «La Fotosíntesis» (Happy Learning)",
+        type:"video",
+        embed:"https://www.youtube.com/embed/tdDg1uSKyns",
+        link:"https://www.youtube.com/watch?v=tdDg1uSKyns",
+        hint:"Mira el video (o un fragmento) antes de responder. Si no se ve aquí, ábrelo en una pestaña nueva."
+      },
+      code:"739",
+      questions:[
+        { crit:"Calidad", digit:"7",
+          q:"Para juzgar la CALIDAD de este video, ¿qué debes revisar principalmente?",
+          opts:[
+            "Que la información sea correcta y actualizada, con imagen y audio claros y una explicación bien estructurada.",
+            "El número de suscriptores del canal.",
+            "La cantidad de anuncios que muestra.",
+            "Qué tan antiguo es el video."],
+          correct:0,
+          why:"La calidad se mide por la exactitud del contenido y la buena factura técnica, no por la popularidad del canal." },
+        { crit:"Pertinencia", digit:"3",
+          q:"¿Qué hace que este video sea PERTINENTE para tu clase?",
+          opts:[
+            "Que sea el video más visto sobre el tema.",
+            "Que su contenido y nivel se ajusten al objetivo de aprendizaje y a los estudiantes.",
+            "Que dure menos de tres minutos.",
+            "Que tenga una canción pegajosa de fondo."],
+          correct:1,
+          why:"La pertinencia es la correspondencia del recurso con los objetivos y el nivel del curso." },
+        { crit:"Usabilidad", digit:"9",
+          q:"¿Qué evalúas en la USABILIDAD de este recurso?",
+          opts:[
+            "El color del logo del canal.",
+            "El tipo de letra del título.",
+            "Que sea fácil de reproducir, con buena calidad, subtítulos disponibles y una duración adecuada.",
+            "La cantidad de videos que tiene el canal."],
+          correct:2,
+          why:"La usabilidad es la facilidad de acceso y uso: reproducción, subtítulos, accesibilidad y duración." }
+      ]
+    },
+    {
+      roman:"II", title:"La Sala del Simulador", sub:"Recurso: simulador interactivo",
+      story:"Un tablero de circuitos cobra vida. La Puerta II guarda un simulador que responde a tus acciones. Pruébalo y evalúalo con los tres criterios.",
+      resource:{
+        name:"Simulador · Kit de Construcción de Circuitos: CD (PhET)",
+        type:"sim",
+        embed:"https://phet.colorado.edu/sims/html/circuit-construction-kit-dc/latest/circuit-construction-kit-dc_es.html",
+        link:"https://phet.colorado.edu/es/simulations/circuit-construction-kit-dc",
+        hint:"Arrastra baterías, cables y bombillas para armar un circuito. Si no carga aquí, ábrelo en una pestaña nueva."
+      },
+      code:"285",
+      questions:[
+        { crit:"Calidad", digit:"2",
+          q:"¿Qué indica la CALIDAD de este simulador?",
+          opts:[
+            "Que represente correctamente el comportamiento de los circuitos y funcione sin errores.",
+            "Que tenga muchos colores llamativos.",
+            "Que ocupe poco espacio.",
+            "La marca del navegador con que se abre."],
+          correct:0,
+          why:"Un simulador de calidad modela el fenómeno con precisión y opera de forma estable." },
+        { crit:"Pertinencia", digit:"8",
+          q:"¿Por qué sería PERTINENTE para enseñar circuitos?",
+          opts:[
+            "Porque es gratuito.",
+            "Porque permite experimentar de forma práctica los conceptos del objetivo de aprendizaje.",
+            "Porque está disponible en varios idiomas.",
+            "Porque tiene un diseño moderno."],
+          correct:1,
+          why:"Es pertinente porque conecta directamente con el objetivo de aprendizaje del tema." },
+        { crit:"Usabilidad", digit:"5",
+          q:"¿Qué característica de USABILIDAD lo hace valioso?",
+          opts:[
+            "La cantidad de idiomas del menú.",
+            "El color de fondo de la pantalla.",
+            "Su interactividad y retroalimentación inmediata: es intuitivo y permite repetir el experimento las veces necesarias.",
+            "La marca del dispositivo con que se abre."],
+          correct:2,
+          why:"La usabilidad de un simulador está en la interacción y la respuesta inmediata que favorecen el aprendizaje activo." }
+      ]
+    },
+    {
+      roman:"III", title:"La Sala de la App", sub:"Recurso: aplicación educativa",
+      story:"La última puerta muestra una aplicación de matemáticas. Explórala y evalúala con los tres criterios para conseguir el código final de esta sala.",
+      resource:{
+        name:"App · GeoGebra (matemáticas)",
+        type:"app",
+        embed:"https://www.geogebra.org/calculator",
+        link:"https://www.geogebra.org/",
+        hint:"Prueba la calculadora. GeoGebra también tiene app móvil, funciona sin conexión y es accesible. Si no carga aquí, ábrela en una pestaña nueva."
+      },
+      code:"614",
+      questions:[
+        { crit:"Calidad", digit:"6",
+          q:"¿Qué revisas en la CALIDAD de esta app?",
+          opts:[
+            "El número de descargas en la tienda.",
+            "Que sus contenidos y herramientas sean correctos, precisos y funcionen bien.",
+            "El tamaño del ícono.",
+            "La cantidad de publicidad que muestra."],
+          correct:1,
+          why:"La calidad está en la exactitud y el buen funcionamiento del contenido y las herramientas." },
+        { crit:"Pertinencia", digit:"1",
+          q:"¿Qué justifica su PERTINENCIA?",
+          opts:[
+            "Que su logo sea llamativo.",
+            "Que sea muy popular.",
+            "Que sus contenidos coincidan con el programa del curso y los objetivos de aprendizaje.",
+            "Que ocupe poca memoria."],
+          correct:2,
+          why:"La pertinencia se justifica por la coherencia con el programa y los objetivos del curso." },
+        { crit:"Usabilidad", digit:"4",
+          q:"En USABILIDAD y ACCESIBILIDAD, ¿qué evalúas?",
+          opts:[
+            "El número de estrellas en la tienda.",
+            "Que sea fácil de usar, accesible (por ejemplo, para personas con discapacidad visual) y que funcione en distintos dispositivos, incluso sin conexión.",
+            "El color del ícono.",
+            "El nombre del desarrollador."],
+          correct:1,
+          why:"Usabilidad y accesibilidad: facilidad de uso, apoyo a la diversidad y funcionamiento multiplataforma." }
+      ]
+    }
+  ];
+
+  // Master exit code = primer dígito de cada puerta (7,2,6)
+  var MASTER = ROOMS.map(function(r){return r.code.charAt(0);}).join(""); // "726"
+
+  var TOTAL_SECONDS = 25*60;
+
+  var state = {
+    team:[], roomIdx:0, phase:"rooms", // rooms | exit
+    solved:[], input:"", startTime:0, remaining:TOTAL_SECONDS,
+    timerId:null, overtime:false, discovered:[]
+  };
+  ROOMS.forEach(function(){ state.solved.push([false,false,false]); });
+
+  var $ = function(id){ return document.getElementById(id); };
+  var esc = function(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); };
+
+  /* ---------- START ---------- */
+  $("start-btn").addEventListener("click", function(){
+    var names = ["m1","m2","m3","m4"].map(function(id){return $(id).value.trim();}).filter(Boolean);
+    if(names.length===0){ $("intro-warn").textContent = "Escribe al menos el nombre de un integrante para entrar."; return; }
+    state.team = names;
+    $("hud-team-names").textContent = names.join(", ");
+    $("screen-intro").classList.add("hidden");
+    $("screen-game").classList.remove("hidden");
+    startTimer();
+    renderRoom();
+    window.scrollTo(0,0);
+  });
+
+  /* ---------- TIMER ---------- */
+  function startTimer(){
+    state.startTime = Date.now();
+    tick();
+    state.timerId = setInterval(tick, 1000);
+  }
+  function tick(){
+    var elapsed = Math.floor((Date.now()-state.startTime)/1000);
+    var rem = TOTAL_SECONDS - elapsed;
+    var t = $("timer"), v = $("timer-val");
+    if(rem<=0){
+      state.overtime = true;
+      var over = Math.abs(rem);
+      v.textContent = "+"+fmt(over);
+      t.classList.add("danger");
+    } else {
+      v.textContent = fmt(rem);
+      if(rem<=60) t.classList.add("danger");
+    }
+  }
+  function fmt(s){ var m=Math.floor(s/60), ss=s%60; return (m<10?"0":"")+m+":"+(ss<10?"0":"")+ss; }
+  function stopTimer(){ if(state.timerId){ clearInterval(state.timerId); state.timerId=null; } }
+
+  /* ---------- PIPS ---------- */
+  function updatePips(){
+    var pips = document.querySelectorAll("#pips .pip");
+    for(var i=0;i<pips.length;i++){
+      pips[i].classList.remove("active");
+      if(i < state.roomIdx) pips[i].classList.add("done");
+      if(i === state.roomIdx && state.phase==="rooms") pips[i].classList.add("active");
+    }
+    if(state.phase==="exit"){ for(var j=0;j<pips.length;j++) pips[j].classList.add("done"); }
+  }
+
+  /* ---------- RENDER ROOM ---------- */
+  function renderRoom(){
+    updatePips();
+    var r = ROOMS[state.roomIdx];
+    state.input = "";
+    var qHtml = r.questions.map(function(q,qi){
+      var opts = q.opts.map(function(o,oi){
+        return '<button class="opt" data-qi="'+qi+'" data-oi="'+oi+'">'+esc(o)+'</button>';
+      }).join("");
+      return '<div class="q" id="q-'+qi+'">'+
+        '<span class="q-crit">Criterio: '+esc(q.crit)+'</span>'+
+        '<p class="q-text">'+esc(q.q)+'</p>'+
+        '<div class="opts">'+opts+'</div>'+
+        '<div class="q-feedback" id="fb-'+qi+'"></div>'+
+      '</div>';
+    }).join("");
+
+    var keys = "";
+    ["1","2","3","4","5","6","7","8","9","clr","0","ok"].forEach(function(k){
+      if(k==="clr") keys += '<button class="key clr" data-k="clr">C</button>';
+      else if(k==="ok") keys += '<button class="key ok" data-k="ok">OK</button>';
+      else keys += '<button class="key" data-k="'+k+'">'+k+'</button>';
+    });
+
+    $("room").innerHTML =
+      '<div class="door-head">'+
+        '<div class="door-tag">Puerta '+r.roman+'</div>'+
+        '<h2>'+esc(r.title)+'</h2>'+
+        '<p class="door-sub">'+esc(r.sub)+'</p>'+
+      '</div>'+
+      '<p class="story">'+esc(r.story)+'</p>'+
+
+      '<div class="panel">'+
+        '<div class="panel-label">Recurso a evaluar</div>'+
+        '<div class="resource-name">'+esc(r.resource.name)+'</div>'+
+        '<div class="embed-wrap"><iframe src="'+r.resource.embed+'" loading="lazy" '+
+          'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" '+
+          'allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'+
+        '<div class="resource-actions">'+
+          '<a class="btn ghost" href="'+r.resource.link+'" target="_blank" rel="noopener">Abrir el recurso en una pestaña nueva ↗</a>'+
+        '</div>'+
+        '<p class="resource-hint">'+esc(r.resource.hint)+'</p>'+
+      '</div>'+
+
+      '<details class="ref"><summary>Recordar los criterios RED</summary>'+
+        '<div class="ref-body">'+
+          '<div class="ref-card"><b>Calidad</b><span>Contenido correcto y actualizado, con buena factura técnica.</span></div>'+
+          '<div class="ref-card"><b>Pertinencia</b><span>Coherencia con los objetivos de aprendizaje y el nivel del curso.</span></div>'+
+          '<div class="ref-card"><b>Usabilidad</b><span>Facilidad de uso, accesibilidad e interacción.</span></div>'+
+        '</div>'+
+      '</details>'+
+
+      '<div class="panel-label" style="margin-top:22px">Descifra el código · resuelve los tres criterios</div>'+
+      qHtml+
+
+      '<div class="panel lock" id="lock-panel">'+
+        '<div class="lock-title">Candado de la Puerta '+r.roman+'</div>'+
+        '<div class="lock-ring" id="lock-ring">'+
+          '<div class="lock-display">'+
+            '<span class="cell" id="cell-0">_</span>'+
+            '<span class="cell" id="cell-1">_</span>'+
+            '<span class="cell" id="cell-2">_</span>'+
+          '</div>'+
+        '</div>'+
+        '<div class="earned">Dígitos descubiertos: <span class="code" id="earned-strip">·&nbsp;&nbsp;·&nbsp;&nbsp;·</span></div>'+
+        '<div class="keypad" id="keypad">'+keys+'</div>'+
+        '<p class="lock-msg" id="lock-msg">Resuelve los tres criterios para activar el candado.</p>'+
+      '</div>';
+
+    attachRoomEvents();
+    refreshEarned();
+    setKeypadEnabled(false);
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  function attachRoomEvents(){
+    var opts = document.querySelectorAll(".opt");
+    opts.forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var qi = +btn.getAttribute("data-qi");
+        var oi = +btn.getAttribute("data-oi");
+        answer(qi, oi, btn);
+      });
+    });
+    document.querySelectorAll(".key").forEach(function(k){
+      k.addEventListener("click", function(){ pressKey(k.getAttribute("data-k")); });
+    });
+  }
+
+  /* ---------- ANSWER ---------- */
+  function answer(qi, oi, btn){
+    var r = ROOMS[state.roomIdx];
+    var q = r.questions[qi];
+    if(state.solved[state.roomIdx][qi]) return; // already solved
+    var fb = $("fb-"+qi);
+    if(oi === q.correct){
+      state.solved[state.roomIdx][qi] = true;
+      btn.classList.add("correct");
+      $("q-"+qi).classList.add("solved");
+      // disable all options in this question
+      document.querySelectorAll('.opt[data-qi="'+qi+'"]').forEach(function(b){ b.disabled=true; });
+      fb.className = "q-feedback good";
+      fb.innerHTML = "✔ Correcto. "+esc(q.why)+" &nbsp;→ dígito: <b>"+q.digit+"</b>";
+      refreshEarned();
+      checkAllSolved();
+    } else {
+      btn.classList.add("wrong");
+      btn.disabled = true;
+      fb.className = "q-feedback bad";
+      fb.textContent = "Incorrecto. Ese aspecto no evalúa la "+q.crit.toLowerCase()+" del recurso. Vuelve a intentarlo.";
+    }
+  }
+
+  function refreshEarned(){
+    var r = ROOMS[state.roomIdx];
+    var parts = r.questions.map(function(q,qi){
+      return state.solved[state.roomIdx][qi] ? q.digit : "·";
+    });
+    var strip = $("earned-strip");
+    if(strip) strip.innerHTML = parts.join("&nbsp;&nbsp;");
+  }
+
+  function checkAllSolved(){
+    var all = state.solved[state.roomIdx].every(Boolean);
+    if(all){
+      var r = ROOMS[state.roomIdx];
+      setKeypadEnabled(true);
+      var msg = $("lock-msg");
+      msg.className = "lock-msg good";
+      msg.innerHTML = "Candado activado. Ingresa el código de 3 dígitos que descubriste (<b>"+r.code+"</b>).";
+    }
+  }
+
+  /* ---------- KEYPAD / LOCK ---------- */
+  function setKeypadEnabled(on){
+    document.querySelectorAll(".key").forEach(function(k){ k.disabled = !on; });
+  }
+  function pressKey(k){
+    if(k==="clr"){ state.input=""; drawCells(); return; }
+    if(k==="ok"){ submitCode(); return; }
+    if(state.input.length>=3) return;
+    state.input += k;
+    drawCells();
+  }
+  function drawCells(){
+    for(var i=0;i<3;i++){
+      var c = $("cell-"+i);
+      if(!c) continue;
+      if(state.input[i]){ c.textContent = state.input[i]; c.classList.add("filled"); }
+      else { c.textContent="_"; c.classList.remove("filled"); }
+    }
+  }
+  function submitCode(){
+    if(state.input.length<3){
+      flashLockMsg("Faltan dígitos: el código tiene 3 cifras.", "bad"); return;
+    }
+    var target = state.phase==="exit" ? MASTER : ROOMS[state.roomIdx].code;
+    if(state.input === target){
+      var ring = $("lock-ring"); if(ring) ring.classList.add("open");
+      setKeypadEnabled(false);
+      if(state.phase==="exit"){ flashLockMsg("Código maestro aceptado. Abriendo la salida…","good"); setTimeout(showFinal, 900); }
+      else {
+        state.discovered[state.roomIdx] = ROOMS[state.roomIdx].code;
+        flashLockMsg("¡Puerta abierta! Avanzando…","good");
+        setTimeout(nextStage, 900);
+      }
+    } else {
+      var ring2 = $("lock-ring"); if(ring2){ ring2.classList.add("shake"); setTimeout(function(){ring2.classList.remove("shake");},450); }
+      state.input=""; drawCells();
+      flashLockMsg("Código incorrecto. Revisa los dígitos descubiertos.","bad");
+    }
+  }
+  function flashLockMsg(text, kind){
+    var m=$("lock-msg"); if(!m) return; m.className="lock-msg "+(kind||""); m.innerHTML=esc(text);
+  }
+
+  /* ---------- STAGE FLOW ---------- */
+  function nextStage(){
+    if(state.roomIdx < ROOMS.length-1){
+      state.roomIdx++;
+      renderRoom();
+    } else {
+      state.phase = "exit";
+      renderExit();
+    }
+  }
+
+  function renderExit(){
+    updatePips();
+    state.input="";
+    var codesList = ROOMS.map(function(r,i){
+      return '<div class="ref-card"><b>Puerta '+r.roman+'</b><span>Código: <span class="code" style="font-family:var(--mono);color:var(--cyan)">'+r.code+'</span></span></div>';
+    }).join("");
+    var keys="";
+    ["1","2","3","4","5","6","7","8","9","clr","0","ok"].forEach(function(k){
+      if(k==="clr") keys+='<button class="key clr" data-k="clr">C</button>';
+      else if(k==="ok") keys+='<button class="key ok" data-k="ok">OK</button>';
+      else keys+='<button class="key" data-k="'+k+'">'+k+'</button>';
+    });
+    $("room").innerHTML =
+      '<div class="door-head">'+
+        '<div class="door-tag">Puerta final</div>'+
+        '<h2>La Salida</h2>'+
+        '<p class="door-sub">Un último candado maestro protege la salida de la bóveda.</p>'+
+      '</div>'+
+      '<p class="story">Las tres puertas cedieron. Ahora, el mecanismo central pide un <b>código maestro</b>.</p>'+
+      '<div class="panel">'+
+        '<div class="panel-label">Códigos que descubriste</div>'+
+        '<div class="ref-body">'+codesList+'</div>'+
+        '<p class="resource-hint">Pista: el código maestro se forma con el <b>primer dígito</b> de cada código, en orden (Puerta I, II y III).</p>'+
+      '</div>'+
+      '<div class="panel lock">'+
+        '<div class="lock-title">Candado maestro</div>'+
+        '<div class="lock-ring" id="lock-ring">'+
+          '<div class="lock-display">'+
+            '<span class="cell" id="cell-0">_</span>'+
+            '<span class="cell" id="cell-1">_</span>'+
+            '<span class="cell" id="cell-2">_</span>'+
+          '</div>'+
+        '</div>'+
+        '<div class="keypad" id="keypad">'+keys+'</div>'+
+        '<p class="lock-msg" id="lock-msg">Ingresa el código maestro de 3 dígitos.</p>'+
+      '</div>';
+    document.querySelectorAll(".key").forEach(function(k){
+      k.addEventListener("click", function(){ pressKey(k.getAttribute("data-k")); });
+    });
+    setKeypadEnabled(true);
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  /* ---------- FINAL ---------- */
+  function showFinal(){
+    stopTimer();
+    var elapsed = Math.floor((Date.now()-state.startTime)/1000);
+    $("screen-game").classList.add("hidden");
+    $("screen-final").classList.remove("hidden");
+    var over = elapsed > TOTAL_SECONDS;
+    $("final-time").innerHTML = "Equipo: <b style='color:var(--text)'>"+esc(state.team.join(", "))+"</b><br>Tiempo empleado: "+fmt(elapsed)+(over? " (con tiempo extra)":" — ¡dentro del límite!");
+
+    var rows = '<tr><th>Puerta</th><th>Recurso</th><th>Criterios evaluados</th><th>Código</th></tr>';
+    ROOMS.forEach(function(r){
+      rows += '<tr>'+
+        '<td>'+r.roman+'</td>'+
+        '<td>'+esc(r.resource.name)+'</td>'+
+        '<td>Calidad · Pertinencia · Usabilidad</td>'+
+        '<td><span class="code">'+r.code+'</span></td>'+
+      '</tr>';
+    });
+    $("registro").innerHTML = rows;
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  /* ---------- RESTART ---------- */
+  $("restart-btn").addEventListener("click", function(){
+    stopTimer();
+    state.roomIdx=0; state.phase="rooms"; state.input=""; state.overtime=false; state.discovered=[];
+    state.solved=[]; ROOMS.forEach(function(){ state.solved.push([false,false,false]); });
+    $("timer").classList.remove("danger");
+    $("timer-val").textContent = fmt(TOTAL_SECONDS);
+    $("screen-final").classList.add("hidden");
+    $("screen-game").classList.remove("hidden");
+    startTimer();
+    renderRoom();
+  });
+
+})();
+</script>
+</body>
+</html>
